@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f7fafe">
+    <title>Hasil Kegiatan | Sistem Daftar Hadir Sosialisasi</title>
+    <link rel="stylesheet" href="css/hasil-daftar-hadir.css">
+    <link rel="stylesheet" href="css/hasil-kegiatan.css?v=16">
+    <script src="js/app.js?v=2" defer></script>
+    <script src="hasil-kegiatan.js?v=6" defer></script>
+    <style>
+      .ktp-dialog-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 14px;
+      }
+      .ktp-dialog-heading h2 {
+        margin: 0;
+        font-size: 1.05rem;
+        font-weight: 700;
+        color: #0f172a;
+      }
+      .ktp-dialog-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .ktp-btn-download,
+      .ktp-btn-close {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        height: 36px;
+        padding: 0 14px;
+        border-radius: 8px;
+        font-family: inherit;
+        font-size: 0.85rem;
+        font-weight: 600;
+        line-height: 1;
+        text-decoration: none;
+        cursor: pointer;
+        transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+      }
+      .ktp-btn-download {
+        background: #1d4ed8;
+        color: #ffffff;
+        border: 1px solid #1d4ed8;
+        box-shadow: 0 1px 2px rgba(29, 78, 216, 0.2);
+      }
+      .ktp-btn-download:hover {
+        background: #1e40af;
+        border-color: #1e40af;
+      }
+      .ktp-btn-close {
+        background: #ffffff;
+        color: #334155;
+        border: 1px solid #cbd5e1;
+      }
+      .ktp-btn-close:hover {
+        background: #f1f5f9;
+        border-color: #94a3b8;
+        color: #0f172a;
+      }
+      .ktp-btn-download:active,
+      .ktp-btn-close:active {
+        transform: scale(0.98);
+      }
+      @media print {
+        .hide-on-print {
+          display: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body class="results-page">
+    <main class="page-main results-main">
+      <div class="page-actions results-toolbar-top">
+        <a class="results-back-link" href="daftar-kegiatan.html">Kembali ke Daftar Kegiatan</a>
+        <div class="results-actions">
+          <button id="print-results" type="button">Cetak Daftar Hadir</button>
+          <button id="activity-status-button" type="button" hidden>Akhiri Kegiatan</button>
+          <button id="export-results" type="button">Ekspor CSV</button>
+        </div>
+      </div>
+      <p id="activity-status-notice" class="activity-status-notice" role="status" aria-live="polite" hidden></p>
+      <div id="results-unavailable" class="results-unavailable" role="alert" hidden>
+        <h1>Kegiatan tidak ditemukan</h1>
+        <p>Data kegiatan yang dipilih tidak tersedia di penyimpanan lokal.</p>
+        <a class="button button-primary" href="daftar-kegiatan.html">Kembali ke Daftar Kegiatan</a>
+      </div>
+
+      <div id="results-content" hidden>
+        <div class="results-sheet-tools">
+          <label class="results-search">
+            <span>Cari peserta</span>
+            <input id="participant-search" type="search" placeholder="Cari nama atau nilai kolom">
+          </label>
+          <p id="participant-count" aria-live="polite">0 peserta</p>
+        </div>
+
+        <section class="attendance-form results-sheet" aria-label="Lembar hasil kegiatan">
+          <div class="form-header sheet-top">
+            <div class="form-logo sheet-brand">
+              <img src="New Logo BPJS Ketenagakerjaan.png" alt="BPJS Ketenagakerjaan">
+            </div>
+            <div class="form-title sheet-form-title">
+              <strong>FORMULIR</strong>
+              <span id="issued-date">Tanggal dikeluarkan :</span>
+            </div>
+            <div class="form-list-name sheet-list-title" id="active-list-title"></div>
+          </div>
+
+          <div id="list-tabs" class="results-tabs" role="tablist" aria-label="Jenis daftar"></div>
+
+          <div class="event-information sheet-event-details">
+            <div class="event-row"><span>Agenda</span><b>:</b><strong id="event-name"></strong></div>
+            <div class="event-row"><span>Hari/Tanggal</span><b>:</b><strong id="event-date"></strong></div>
+            <div class="event-row"><span>Waktu</span><b>:</b><strong id="event-time"></strong></div>
+            <div class="event-row"><span>Tempat</span><b>:</b><strong id="event-location"></strong></div>
+            <div id="address-row" class="event-row address-row" hidden><span></span><b></b><strong id="event-address"></strong></div>
+          </div>
+
+          <div class="table-scroll results-table-wrap">
+            <table class="attendance-table results-table">
+              <colgroup id="results-table-columns"></colgroup>
+              <thead id="results-table-head"></thead>
+              <tbody id="results-table-body"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+      <footer class="event-info-footer">© 2026 Sistem Daftar Hadir Sosialisasi <span>·</span> Data tersimpan lokal</footer>
+    </main>
+
+    <dialog id="ktp-dialog" class="ktp-dialog" aria-labelledby="ktp-dialog-title">
+      <div class="ktp-dialog-heading">
+        <h2 id="ktp-dialog-title">Foto KTP Peserta</h2>
+        <div class="ktp-dialog-actions">
+          <a id="download-ktp-button" class="ktp-btn-download" href="#" download="KTP_Peserta.jpg">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            <span>Unduh KTP</span>
+          </a>
+          <button id="close-ktp-dialog" class="ktp-btn-close" type="button" aria-label="Tutup foto KTP">Tutup</button>
+        </div>
+      </div>
+      <img id="ktp-dialog-image" alt="Foto KTP peserta">
+    </dialog>
+
+    <dialog id="activity-status-dialog" class="activity-status-dialog" aria-labelledby="activity-status-title">
+      <form method="dialog">
+        <h2 id="activity-status-title">Akhiri Kegiatan</h2>
+        <p id="activity-status-message"></p>
+        <div class="activity-status-dialog-actions">
+          <button id="cancel-activity-status" type="button">Batal</button>
+          <button id="confirm-activity-status" type="button">Ya, Akhiri Kegiatan</button>
+        </div>
+      </form>
+    </dialog>
+  </body>
+</html>
